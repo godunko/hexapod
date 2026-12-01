@@ -1,0 +1,40 @@
+{
+  "dt:&cpu0:compatible": "arm,cortex-m4f",
+  "dt:&cpu0:clock-frequency": "150_000_000",
+  "dt:&nvic:arm,num-irq-priority-bits": "4",
+  "dt:/chosen/a0b,sram:reg": ["0x20000000", "DT_SIZE_K(16)"],
+  "dt:/chosen/a0b,flash:reg": ["0x08000000", "DT_SIZE_K(128)"],
+  "dt:&flash:latency": "4",
+  "dt:&pll:div-m": "2",
+  "dt:&pll:mul-n": "75",
+  "dt:&pll:div-p": "2",
+  "dt:&pll:div-q": "2",
+  "dt:&pll:div-r": "2",
+  "dt:&rcc:ahb-prescaler": "1",
+  "dt:&rcc:apb1-prescaler": "1",
+  "dt:&rcc:apb2-prescaler": "1",
+
+  "runtime":
+  {
+    "common_required_switches": ["-mfloat-abi=hard", "-mcpu=cortex-m4", "-mfpu=fpv4-sp-d16"],
+    "linker_required_switches": ["-nostartfiles", "-nolibc"],
+    "system":
+    {
+      "restrictions":
+      {
+        "No_Finalization": true
+      }
+    },
+    "files":
+    {
+      "s-macres.adb": { "crate": "bb_runtimes", "path": "src/s-macres__cortexm3.adb" },
+      "s-sgshca.adb": { "crate": "bb_runtimes", "path": "src/s-sgshca__cortexm.adb" },
+    },
+  },
+
+  "scenarios":
+  {
+    "Has_libc": "no",
+    "Text_IO": "semihosting",
+  }
+}

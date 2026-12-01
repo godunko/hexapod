@@ -1,0 +1,34 @@
+name = "hexapod_leg_controller_stm32g431cb"
+version = "0.1.0-dev"
+description = "Hexapod Leg Controller STM32G341CB"
+
+authors = ["Vadim Godunko"]
+maintainers = ["Vadim Godunko <vgodunko@gmail.com>"]
+maintainers-logins = ["godunko"]
+licenses = "Apache-2.0 WITH LLVM-exception"
+
+[configuration]
+generate_ada = false
+generate_c = false
+generate_gpr = true
+
+[[actions]]
+type = "pre-build"
+command = ["a0b-runtime", "--bb-runtimes=../subprojects/bb-runtimes-16/"]
+[[actions]]
+type = "pre-build"
+command = ["gprbuild", "-j0", "runtime/build_runtime.gpr"]
+
+[[actions]]
+type = "post-build"
+command = ["arm-eabi-objcopy", "-O", "binary", "bin/leg_controller_stm32g431cb.elf", "bin/leg_controller_stm32g431cb.bin"]
+
+[[depends-on]]
+a0b_tools = "*"
+a0b_stm32g431 = "*"
+
+[[pins]]
+#a0b_armv7m = { path='../subprojects/a0b-armv7m' }
+a0b_tools = { path='../subprojects/a0b-tools' }
+a0b_stm32g4 = { path='../subprojects/a0b-stm32g4' }
+a0b_stm32g431 = { path='../subprojects/a0b-stm32g431' }
