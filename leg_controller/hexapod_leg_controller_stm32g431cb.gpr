@@ -15,10 +15,10 @@ project Hexapod_Leg_Controller_STM32G431CB is
    for Object_Dir use ".objs";
    for Source_Dirs use ("source");
 
-   for Main use ("leg_controller-driver.adb");
+   for Main use ("hlc-driver.adb");
 
    package Builder is
-      for Executable ("leg_controller-driver.adb") use "leg_controller_stm32g431cb.elf";
+      for Executable ("hlc-driver.adb") use "hlc_stm32g431cb.elf";
    end Builder;
 
 end Hexapod_Leg_Controller_STM32G431CB;

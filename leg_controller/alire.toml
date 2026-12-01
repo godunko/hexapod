@@ -21,7 +21,7 @@ command = ["gprbuild", "-j0", "runtime/build_runtime.gpr"]
 
 [[actions]]
 type = "post-build"
-command = ["arm-eabi-objcopy", "-O", "binary", "bin/leg_controller_stm32g431cb.elf", "bin/leg_controller_stm32g431cb.bin"]
+command = ["arm-eabi-objcopy", "-O", "binary", "bin/hlc_stm32g431cb.elf", "bin/hlc_stm32g431cb.bin"]
 
 [[depends-on]]
 a0b_tools = "*"

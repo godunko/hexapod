@@ -4,6 +4,10 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
-package Leg_Controller with Pure is
+--  Hexapod Leg Controller (HLC)
 
-end Leg_Controller;
+package HLC
+  with Pure
+is
+
+end HLC;
