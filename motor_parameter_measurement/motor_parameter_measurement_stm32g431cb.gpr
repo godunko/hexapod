@@ -1,0 +1,24 @@
+--
+--  Copyright (C) 2026, Vadim Godunko
+--
+--  SPDX-License-Identifier: Apache-2.0
+--
+
+with "config/motor_parameter_measurement_stm32g431cb_config.gpr";
+
+project Motor_Parameter_Measurement_STM32G431CB is
+
+   for Target use "arm-eabi";
+   for Runtime ("Ada") use "runtime";
+
+   for Exec_Dir use "bin";
+   for Object_Dir use ".objs";
+   for Source_Dirs use ("source");
+
+   for Main use ("mpm-driver.adb");
+
+   package Builder is
+      for Executable ("mpm-driver.adb") use "mpm_stm32g431cb.elf";
+   end Builder;
+
+end Motor_Parameter_Measurement_STM32G431CB;
