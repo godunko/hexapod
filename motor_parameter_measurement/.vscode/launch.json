@@ -1,0 +1,23 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug (CMSIS-DAP/OpenOCD)",
+            "cwd": "${workspaceRoot}",
+            "executable": "./bin/mpm_stm32g431cb.elf",
+            "request": "launch",
+            "type": "cortex-debug",
+            "servertype": "openocd",
+            "device": "STM32G431CB",
+            "configFiles": [
+                "interface/cmsis-dap.cfg",
+                "target/stm32g4x.cfg"
+            ],
+            // "svdFile": null,
+            "runToEntryPoint": "_ada_mpm__driver",
+            "searchDir": [],
+            "showDevDebugOutput": "none",
+//            "toolchainPrefix": "arm-eabi",
+        },
+    ]
+}
