@@ -21,4 +21,9 @@ project Motor_Parameter_Measurement_STM32G431CB is
       for Executable ("mpm-driver.adb") use "mpm_stm32g431cb.elf";
    end Builder;
 
+   package Compiler is
+      for Switches ("Ada")
+        use Motor_Parameter_Measurement_STM32G431CB_Config.Ada_Compiler_Switches;
+   end Compiler;
+
 end Motor_Parameter_Measurement_STM32G431CB;
