@@ -26,4 +26,8 @@ project Motor_Parameter_Measurement_STM32G431CB is
         use Motor_Parameter_Measurement_STM32G431CB_Config.Ada_Compiler_Switches;
    end Compiler;
 
+   package Linker is
+      for Switches ("Ada") use ("-Wl,--gc-sections");
+   end Linker;
+
 end Motor_Parameter_Measurement_STM32G431CB;
