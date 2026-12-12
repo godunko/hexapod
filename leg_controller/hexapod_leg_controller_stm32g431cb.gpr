@@ -21,4 +21,13 @@ project Hexapod_Leg_Controller_STM32G431CB is
       for Executable ("hlc-driver.adb") use "hlc_stm32g431cb.elf";
    end Builder;
 
+   package Compiler is
+      for Switches ("Ada") use
+        Hexapod_Leg_Controller_Stm32g431cb_Config.Ada_Compiler_Switches;
+   end Compiler;
+
+   package Linker is
+      for Switches ("Ada") use ("-Wl,--gc-sections");
+   end Linker;
+
 end Hexapod_Leg_Controller_STM32G431CB;
