@@ -52,7 +52,7 @@ is
       RXFFIE  : Boolean;
       TXFEIE  : Boolean;
       FIFOEN  : Boolean;
-      M1      : Boolean;
+      M1      : A0B.Types.Unsigned_1;
       EOBIE   : Boolean;
       RTOIE   : Boolean;
       DEAT    : A0B.Types.Unsigned_5;
@@ -60,7 +60,7 @@ is
       OVER8   : Boolean;
       CMIE    : Boolean;
       MME     : Boolean;
-      M0      : Boolean;
+      M0      : A0B.Types.Unsigned_1;
       WAKE    : Boolean;
       PCE     : Boolean;
       PS      : Boolean;
