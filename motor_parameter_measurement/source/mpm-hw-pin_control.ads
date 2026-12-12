@@ -5,9 +5,11 @@
 --
 
 package MPM.HW.Pin_Control
-  with Pure
+  with Preelaborate
 is
 
    procedure Initialize;
+
+   procedure Configure_USART3_Pins;
 
 end MPM.HW.Pin_Control;

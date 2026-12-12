@@ -1,0 +1,56 @@
+--
+--  Copyright (C) 2026, Vadim Godunko
+--
+--  SPDX-License-Identifier: Apache-2.0
+--
+
+with A0B.STM32G4.Peripherals.RCC;
+
+package body MPM.HW.RCC is
+
+   ------------------
+   -- Enable_GPIOB --
+   ------------------
+
+   procedure Enable_GPIOB is
+      Aux : A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR_Register
+        with Unreferenced;
+
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR.GPIOBEN := True;
+      Aux := A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR;
+   end Enable_GPIOB;
+
+   -------------------
+   -- Enable_USART3 --
+   -------------------
+
+   procedure Enable_USART3 is
+      Aux : A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1_Register
+        with Unreferenced;
+
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1.USART3EN := True;
+      Aux := A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1;
+   end Enable_USART3;
+
+   ----------------
+   -- Initialize --
+   ----------------
+
+   procedure Initialize is
+   begin
+      null;
+   end Initialize;
+
+   ---------------------
+   -- Set_USART3_PCLK --
+   ---------------------
+
+   procedure Set_USART3_PCLK is
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_CCIPR.USART3SEL :=
+        A0B.STM32G4.Peripherals.RCC.PCLK;
+   end Set_USART3_PCLK;
+
+end MPM.HW.RCC;

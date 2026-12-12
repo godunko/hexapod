@@ -6,11 +6,18 @@
 
 with A0B.ARMv7M.Instructions;
 
+with MPM.Console;
 with MPM.HW.Pin_Control;
+with MPM.HW.RCC;
+with MPM.HW.USART;
 
 procedure MPM.Driver is
 begin
+   MPM.HW.RCC.Initialize;
    MPM.HW.Pin_Control.Initialize;
+   MPM.HW.USART.Initialize;
+
+   MPM.Console.Initialize;
 
    loop
       A0B.ARMv7M.Instructions.Wait_For_Interrupt;
