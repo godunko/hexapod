@@ -23,14 +23,15 @@ package body MPM.HW.Pin_Control is
 
    procedure Configure_USART3_Pins is
    begin
-      GPIOB.GPIO_OTYPER.OTYPER (USART3_TX) := A0B.Peripherals.GPIO.Push_Pull;
+      GPIOB.GPIO_PUPDR.PUPDR (USART3_TX)     := A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_OTYPER.OTYPER (USART3_TX)   := A0B.Peripherals.GPIO.Push_Pull;
       GPIOB.GPIO_OSPEEDR.OSPEEDR (USART3_TX) := A0B.Peripherals.GPIO.Low;
-      GPIOB.GPIO_AFR.AFR (USART3_TX) := 7;
-      GPIOB.GPIO_MODER.MODER (USART3_TX) := A0B.Peripherals.GPIO.Alternate;
+      GPIOB.GPIO_AFR.AFR (USART3_TX)         := 7;
+      GPIOB.GPIO_MODER.MODER (USART3_TX)     := A0B.Peripherals.GPIO.Alternate;
 
-      GPIOB.GPIO_AFR.AFR (USART3_RX) := 7;
-      GPIOB.GPIO_MODER.MODER (USART3_RX) := A0B.Peripherals.GPIO.Alternate;
-
+      GPIOB.GPIO_PUPDR.PUPDR (USART3_RX)     := A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_AFR.AFR (USART3_RX)         := 7;
+      GPIOB.GPIO_MODER.MODER (USART3_RX)     := A0B.Peripherals.GPIO.Alternate;
    end Configure_USART3_Pins;
 
    ----------------
