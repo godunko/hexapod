@@ -43,14 +43,14 @@ package body MPM.HW.RCC is
       null;
    end Initialize;
 
-   ---------------------
-   -- Set_USART3_PCLK --
-   ---------------------
+   ----------------------
+   -- Set_USART3_HSI16 --
+   ----------------------
 
-   procedure Set_USART3_PCLK is
+   procedure Set_USART3_HSI16 is
    begin
       A0B.STM32G4.Peripherals.RCC.RCC_CCIPR.USART3SEL :=
-        A0B.STM32G4.Peripherals.RCC.PCLK;
-   end Set_USART3_PCLK;
+        A0B.STM32G4.Peripherals.RCC.HSI16;
+   end Set_USART3_HSI16;
 
 end MPM.HW.RCC;

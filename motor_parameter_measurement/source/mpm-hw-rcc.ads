@@ -12,8 +12,8 @@ is
 
    procedure Enable_GPIOB;
 
-   procedure Enable_USART3;
+   procedure Set_USART3_HSI16;
 
-   procedure Set_USART3_PCLK;
+   procedure Enable_USART3;
 
 end MPM.HW.RCC;

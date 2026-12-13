@@ -9,6 +9,7 @@ pragma Ada_2022;
 with A0B.Peripherals.USART;
 with A0B.STM32G4.Peripherals;
 
+with MPM.HW.Constants;
 with MPM.HW.Pin_Control;
 with MPM.HW.RCC;
 
@@ -125,7 +126,7 @@ package body MPM.HW.USART is
       --  NACK        : Boolean;  --  Irrelevant
       --  IRLP        : Boolean;  --  Irrelevant
 
-      USART3.USART_BRR.BRR := 1_302;
+      USART3.USART_BRR.BRR := MPM.HW.Constants.USART3_BRR;
 
       --  USART3.USART_GTPR :=  --  Irrelevant
 
@@ -146,7 +147,7 @@ package body MPM.HW.USART is
 
    procedure Initialize is
    begin
-      MPM.HW.RCC.Set_USART3_PCLK;
+      MPM.HW.RCC.Set_USART3_HSI16;
       MPM.HW.RCC.Enable_USART3;
 
       Configure_USART3;
