@@ -10,7 +10,13 @@ is
 
    procedure Initialize;
 
+   procedure Enable_GPIOA;
+
    procedure Enable_GPIOB;
+
+   procedure Set_I2C2_HSI16;
+
+   procedure Enable_I2C2;
 
    procedure Set_USART3_HSI16;
 

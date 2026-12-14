@@ -7,6 +7,7 @@
 with A0B.ARMv7M.Instructions;
 
 with MPM.Console;
+with MPM.HW.I2C;
 with MPM.HW.Pin_Control;
 with MPM.HW.RCC;
 with MPM.HW.USART;
@@ -16,6 +17,7 @@ begin
    MPM.HW.RCC.Initialize;
    MPM.HW.Pin_Control.Initialize;
    MPM.HW.USART.Initialize;
+   MPM.HW.I2C.Initialize;
 
    MPM.Console.Initialize;
 

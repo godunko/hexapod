@@ -9,6 +9,19 @@ with A0B.STM32G4.Peripherals.RCC;
 package body MPM.HW.RCC is
 
    ------------------
+   -- Enable_GPIOA --
+   ------------------
+
+   procedure Enable_GPIOA is
+      Aux : A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR_Register
+        with Unreferenced;
+
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR.GPIOAEN := True;
+      Aux := A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR;
+   end Enable_GPIOA;
+
+   ------------------
    -- Enable_GPIOB --
    ------------------
 
@@ -20,6 +33,19 @@ package body MPM.HW.RCC is
       A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR.GPIOBEN := True;
       Aux := A0B.STM32G4.Peripherals.RCC.RCC_AHB2ENR;
    end Enable_GPIOB;
+
+   -----------------
+   -- Enable_I2C2 --
+   -----------------
+
+   procedure Enable_I2C2 is
+      Aux : A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1_Register
+        with Unreferenced;
+
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1.I2C2EN := True;
+      Aux := A0B.STM32G4.Peripherals.RCC.RCC_APB1ENR1;
+   end Enable_I2C2;
 
    -------------------
    -- Enable_USART3 --
@@ -42,6 +68,16 @@ package body MPM.HW.RCC is
    begin
       null;
    end Initialize;
+
+   --------------------
+   -- Set_I2C2_HSI16 --
+   --------------------
+
+   procedure Set_I2C2_HSI16 is
+   begin
+      A0B.STM32G4.Peripherals.RCC.RCC_CCIPR.I2C2SEL :=
+        A0B.STM32G4.Peripherals.RCC.HSI16;
+   end Set_I2C2_HSI16;
 
    ----------------------
    -- Set_USART3_HSI16 --

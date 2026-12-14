@@ -10,6 +10,8 @@ is
 
    procedure Initialize;
 
+   procedure Configure_I2C2_Pins;
+
    procedure Configure_USART3_Pins;
 
 end MPM.HW.Pin_Control;
