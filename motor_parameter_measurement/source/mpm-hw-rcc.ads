@@ -5,7 +5,7 @@
 --
 
 package MPM.HW.RCC
-  with Preelaborate
+  with Preelaborate, No_Elaboration_Code_All
 is
 
    procedure Initialize;

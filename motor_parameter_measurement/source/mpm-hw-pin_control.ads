@@ -5,7 +5,7 @@
 --
 
 package MPM.HW.Pin_Control
-  with Preelaborate
+  with Preelaborate, No_Elaboration_Code_All
 is
 
    procedure Initialize;

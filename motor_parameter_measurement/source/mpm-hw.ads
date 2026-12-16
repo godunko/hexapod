@@ -7,7 +7,7 @@
 --  Hardware Interface
 
 package MPM.HW
-  with Pure
+  with Pure, No_Elaboration_Code_All
 is
 
 end MPM.HW;

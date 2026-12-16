@@ -7,7 +7,7 @@
 --  Motor Parameter Measurement (MPM)
 
 package MPM
-  with Pure
+  with Pure, No_Elaboration_Code_All
 is
 
 end MPM;

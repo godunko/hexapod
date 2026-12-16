@@ -298,7 +298,7 @@ is
    --------------
 
    type I2C_TXDR_Register is record
-      Reserved_31_8 : A0B.Types.Reserved_24;
+      Reserved_31_8 : A0B.Types.Reserved_24 := A0B.Types.Zero;
       TXDATA        : A0B.Types.Unsigned_8;
    end record with Size => 32;
 
