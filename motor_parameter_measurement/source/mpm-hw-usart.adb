@@ -15,6 +15,8 @@ with MPM.HW.RCC;
 
 package body MPM.HW.USART is
 
+   RTO : constant := 115_200 * 50 / 1000;  --  50 ms
+
    USART3 : A0B.Peripherals.USART.USART_Registers
      with Import, Address => A0B.STM32G4.Peripherals.USART3_Base;
 
@@ -59,7 +61,7 @@ package body MPM.HW.USART is
 
       USART3.USART_CR2 :=
         (@ with delta
-           RTOEN    => False,   --  0: Receiver timeout feature disabled.
+           RTOEN    => True,    --  1: Receiver timeout feature enabled.
            ABREN    => False,   --  0: Auto baud rate detection is disabled.
            MSBFIRST => False,
            --  0: data is transmitted/received with data bit 0 first,
@@ -130,7 +132,7 @@ package body MPM.HW.USART is
 
       --  USART3.USART_GTPR :=  --  Irrelevant
 
-      --  USART3.USART_RTOR :=  --  Irrelevant
+      USART3.USART_RTOR.RTO := RTO;
 
       --  USART3.USART_RQR :=  --  Irrelevant
 
@@ -140,6 +142,42 @@ package body MPM.HW.USART is
 
       USART3.USART_PRESC.PRESCALER := 0;
    end Configure_USART3;
+
+   ---------
+   -- Get --
+   ---------
+
+   procedure Get
+     (Code    : out A0B.Types.Unsigned_8;
+      Error   : out Boolean;
+      Timeout : out Boolean)
+   is
+      use type A0B.Types.Unsigned_9;
+
+   begin
+      Timeout := False;
+      Error   := False;
+
+      while not USART3.USART_ISR.RXFNE loop
+         null;
+      end loop;
+
+      Code := A0B.Types.Unsigned_8 (USART3.USART_RDR.RDR and 16#FF#);
+
+      while not USART3.USART_ISR.RXFNE and not USART3.USART_ISR.RTOF loop
+         null;
+      end loop;
+
+      if USART3.USART_ISR.RTOF then
+         Timeout := True;
+         USART3.USART_ICR.RTOCF := True;
+         --  Clear the receiver timeout flag
+      end if;
+
+      --  Error   := False;
+      --  --  Error := USART3.USART_ISR.ORE;
+      --  Timeout := False;
+   end Get;
 
    ----------------
    -- Initialize --
@@ -154,6 +192,7 @@ package body MPM.HW.USART is
       MPM.HW.Pin_Control.Configure_USART3_Pins;
 
       USART3.USART_CR1.UE := True;
+      USART3.USART_CR1.RE := True;
    end Initialize;
 
 end MPM.HW.USART;

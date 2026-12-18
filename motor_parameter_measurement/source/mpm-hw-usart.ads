@@ -4,11 +4,18 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
+with A0B.Types;
+
 package MPM.HW.USART
   with Preelaborate
 is
 
    procedure Initialize;
    --  Initialize the USART hardware
+
+   procedure Get
+     (Code    : out A0B.Types.Unsigned_8;
+      Error   : out Boolean;
+      Timeout : out Boolean);
 
 end MPM.HW.USART;

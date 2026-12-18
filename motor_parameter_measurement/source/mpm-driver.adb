@@ -13,6 +13,8 @@ with MPM.HW.Pin_Control;
 with MPM.HW.RCC;
 with MPM.HW.USART;
 
+with uTUI.Application;
+
 procedure MPM.Driver is
 begin
    MPM.HW.RCC.Initialize;
@@ -22,9 +24,13 @@ begin
 
    MPM.Console.Initialize;
 
+   uTUI.Application.Initialize;
+
    MPM.HW.INA226.Initialize;
 
-   loop
-      A0B.ARMv7M.Instructions.Wait_For_Interrupt;
-   end loop;
+   uTUI.Application.Run;
+   uTUI.Application.Finalize;
+   --  loop
+   --     A0B.ARMv7M.Instructions.Wait_For_Interrupt;
+   --  end loop;
 end MPM.Driver;
