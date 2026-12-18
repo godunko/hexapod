@@ -17,6 +17,9 @@
             "runToEntryPoint": "_ada_mpm__driver",
             "searchDir": [],
             "showDevDebugOutput": "none",
+            "postLaunchCommands": [
+                "monitor arm semihosting enable"
+            ],
 //            "toolchainPrefix": "arm-eabi",
         },
     ]
