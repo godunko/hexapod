@@ -193,6 +193,20 @@ package body MPM.HW.USART is
 
       USART3.USART_CR1.UE := True;
       USART3.USART_CR1.RE := True;
+      USART3.USART_CR1.TE := True;
    end Initialize;
+
+   ---------
+   -- Put --
+   ---------
+
+   procedure Put (Code : in A0B.Types.Unsigned_8) is
+   begin
+      while not USART3.USART_ISR.TXFNF loop
+         null;
+      end loop;
+
+      USART3.USART_TDR.TDR := A0B.Types.Unsigned_9 (Code);
+   end Put;
 
 end MPM.HW.USART;

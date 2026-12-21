@@ -18,4 +18,6 @@ is
       Error   : out Boolean;
       Timeout : out Boolean);
 
+   procedure Put (Code : in A0B.Types.Unsigned_8);
+
 end MPM.HW.USART;
