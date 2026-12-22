@@ -4,8 +4,6 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
-with A0B.ARMv7M.Instructions;
-
 with MPM.Console;
 with MPM.HW.I2C;
 with MPM.HW.INA226;
@@ -30,7 +28,4 @@ begin
 
    uTUI.Application.Run;
    uTUI.Application.Finalize;
-   --  loop
-   --     A0B.ARMv7M.Instructions.Wait_For_Interrupt;
-   --  end loop;
 end MPM.Driver;
