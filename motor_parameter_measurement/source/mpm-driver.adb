@@ -12,8 +12,10 @@ with MPM.HW.RCC;
 with MPM.HW.USART;
 
 with uTUI.Application;
+with uTUI.Main_Windows;
 
 procedure MPM.Driver is
+   Root : aliased uTUI.Main_Windows.Main_Window;
 begin
    MPM.HW.RCC.Initialize;
    MPM.HW.Pin_Control.Initialize;
@@ -22,6 +24,7 @@ begin
 
    MPM.Console.Initialize;
 
+   uTUI.Application.Set_Root (Root'Unchecked_Access);
    uTUI.Application.Initialize;
 
    MPM.HW.INA226.Initialize;
