@@ -6,7 +6,9 @@
 
 pragma Ada_2022;
 
+with A0B.ARMv7M.NVIC_Utilities;
 with A0B.Peripherals.USART;
+with A0B.STM32G4.Interrupts;
 with A0B.STM32G4.Peripherals;
 
 with MPM.HW.Constants;
@@ -19,6 +21,23 @@ package body MPM.HW.USART is
 
    USART3 : A0B.Peripherals.USART.USART_Registers
      with Import, Address => A0B.STM32G4.Peripherals.USART3_Base;
+
+   type Queue_Index is mod 16;
+
+   type Input_Array is array (Queue_Index) of uTUI.Terminal.Input_Token
+     with Volatile_Components;
+
+   Queue   : Input_Array := [others => <>];
+   Head    : Queue_Index := 0 with Atomic;
+   Tail    : Queue_Index := 0 with Atomic;
+   Pending : uTUI.Terminal.Input_Token := (others => <>);
+
+   Input_Callback : A0B.Callbacks.Callback;
+
+   procedure USART3_Handler
+     with Export, Convention => C, External_Name => "USART3_Handler";
+
+   procedure Enqueue (Item : uTUI.Terminal.Input_Token);
 
    procedure Configure_USART3;
 
@@ -36,7 +55,9 @@ package body MPM.HW.USART is
            M1      => 0,
            --  M[1:0] = ‘00’: 1 start bit, 8 Data bits, n Stop bit
            EOBIE   => False,  --  0: Interrupt inhibited
-           RTOIE   => False,  --  0: Interrupt inhibited
+           RTOIE   => True,
+           --  1: USART interrupt generated when the RTOF bit is set in the
+           --  USART_ISR register.
            DEAT    => 0,      --  XXX Irrelevant ???
            DEDT    => 0,      --  XXX Irrelevant ???
            OVER8   => False,  --  0: Oversampling by 16
@@ -94,7 +115,9 @@ package body MPM.HW.USART is
       USART3.USART_CR3 :=
         (@ with delta
            TXFTCFG => 2#010#,  --  010: TXFIFO reaches 1/2 of its depth
-           RXFTIE  => False,   --  0: Interrupt inhibited
+           RXFTIE  => True,
+           --  1: USART interrupt generated when Receive FIFO reaches the
+           --  threshold programmed in RXFTCFG.
            RXFTCFG => 2#010#,  --  010: Receive FIFO reaches 1/2 of its depth
            TCBGTIE => False,   --  0: Interrupt inhibited
            TXFTIE  => False,   --  0: Interrupt inhibited
@@ -143,40 +166,35 @@ package body MPM.HW.USART is
       USART3.USART_PRESC.PRESCALER := 0;
    end Configure_USART3;
 
+   -------------
+   -- Enqueue --
+   -------------
+
+   procedure Enqueue (Item : uTUI.Terminal.Input_Token) is
+   begin
+      Queue (Tail) := Item;
+      Tail         := @ + 1;
+   end Enqueue;
+
    ---------
    -- Get --
    ---------
 
-   procedure Get
-     (Code    : out A0B.Types.Unsigned_8;
-      Error   : out Boolean;
-      Timeout : out Boolean)
-   is
-      use type A0B.Types.Unsigned_9;
+   function Get return uTUI.Terminal.Input_Token is
+      Result : uTUI.Terminal.Input_Token :=
+        (Code     => uTUI.Code_Unit'Last,
+         Has_Code => False,
+         Error    => False,
+         Timeout  => False,
+         others   => <>);
 
    begin
-      Timeout := False;
-      Error   := False;
-
-      while not USART3.USART_ISR.RXFNE loop
-         null;
-      end loop;
-
-      Code := A0B.Types.Unsigned_8 (USART3.USART_RDR.RDR and 16#FF#);
-
-      while not USART3.USART_ISR.RXFNE and not USART3.USART_ISR.RTOF loop
-         null;
-      end loop;
-
-      if USART3.USART_ISR.RTOF then
-         Timeout := True;
-         USART3.USART_ICR.RTOCF := True;
-         --  Clear the receiver timeout flag
+      if Head /= Tail then
+         Result := Queue (Head);
+         Head   := @ + 1;
       end if;
 
-      --  Error   := False;
-      --  --  Error := USART3.USART_ISR.ORE;
-      --  Timeout := False;
+      return Result;
    end Get;
 
    ----------------
@@ -194,13 +212,18 @@ package body MPM.HW.USART is
       USART3.USART_CR1.UE := True;
       USART3.USART_CR1.RE := True;
       USART3.USART_CR1.TE := True;
+
+      A0B.ARMv7M.NVIC_Utilities.Clear_Pending
+        (A0B.STM32G4.Interrupts.USART3);
+      A0B.ARMv7M.NVIC_Utilities.Enable_Interrupt
+        (A0B.STM32G4.Interrupts.USART3);
    end Initialize;
 
    ---------
    -- Put --
    ---------
 
-   procedure Put (Code : in A0B.Types.Unsigned_8) is
+   procedure Put (Code : A0B.Types.Unsigned_8) is
    begin
       while not USART3.USART_ISR.TXFNF loop
          null;
@@ -208,5 +231,63 @@ package body MPM.HW.USART is
 
       USART3.USART_TDR.TDR := A0B.Types.Unsigned_9 (Code);
    end Put;
+
+   ------------------------
+   -- Set_Input_Callback --
+   ------------------------
+
+   procedure Set_Input_Callback (Callback : A0B.Callbacks.Callback) is
+   begin
+      Input_Callback := Callback;
+   end Set_Input_Callback;
+
+   --------------------
+   -- USART3_Handler --
+   --------------------
+
+   procedure USART3_Handler is
+      use type A0B.Types.Unsigned_9;
+
+      --  RTOF does not identify a boundary inside the FIFO. The interrupt
+      --  must be serviced before another byte arrives after the timeout.
+
+      Code : A0B.Types.Unsigned_8;
+
+   begin
+      --  First, read all available bytes from the USART FIFO.
+
+      while USART3.USART_ISR.RXFNE loop
+         Code := A0B.Types.Unsigned_8 (USART3.USART_RDR.RDR and 16#FF#);
+
+         if Pending.Has_Code then
+            Enqueue (Pending);
+         end if;
+
+         Pending :=
+           (Code     => uTUI.Code_Unit (Code),
+            Has_Code => True,
+            Error    => False,
+            Timeout  => False,
+            others   => <>);
+      end loop;
+
+      --  Now, handle the timeout condition if it occurred; otherwise, check
+      --  if the queue is half full.
+
+      if USART3.USART_ISR.RTOF then
+         USART3.USART_ICR := (RTOCF => True, others => <>);
+
+         if Pending.Has_Code then
+            Pending.Timeout := True;
+            Enqueue (Pending);
+            Pending := (others => <>);
+
+            A0B.Callbacks.Emit (Input_Callback);
+         end if;
+
+      elsif Tail - Head >= Queue_Index (Queue'Length / 2) then
+         A0B.Callbacks.Emit (Input_Callback);
+      end if;
+   end USART3_Handler;
 
 end MPM.HW.USART;

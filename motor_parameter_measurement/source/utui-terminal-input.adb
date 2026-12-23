@@ -22,28 +22,17 @@ package body uTUI.Terminal.Input is
    ---------
 
    function Get return Input_Token is
-      Code    : A0B.Types.Unsigned_8;
-      Error   : Boolean;
-      Timeout : Boolean;
-
    begin
-      MPM.HW.USART.Get (Code => Code, Error => Error, Timeout => Timeout);
-
-      return
-        (Code     => uTUI.Code_Unit (Code),
-         Has_Code => True,
-         Error    => Error,
-         Timeout  => Timeout,
-         others   => <>);
+      return MPM.HW.USART.Get;
    end Get;
 
    ----------------
    -- Initialize --
    ----------------
 
-   procedure Initialize is
+   procedure Initialize (Input_Callback : A0B.Callbacks.Callback) is
    begin
-      null;
+      MPM.HW.USART.Set_Input_Callback (Input_Callback);
    end Initialize;
 
 end uTUI.Terminal.Input;
