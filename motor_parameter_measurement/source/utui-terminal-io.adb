@@ -6,7 +6,7 @@
 
 with MPM.HW.USART;
 
-package body uTUI.Terminal.Input is
+package body uTUI.Terminal.IO is
 
    --------------
    -- Finalize --
@@ -35,4 +35,16 @@ package body uTUI.Terminal.Input is
       MPM.HW.USART.Set_Input_Callback (Input_Callback);
    end Initialize;
 
-end uTUI.Terminal.Input;
+   ------------
+   -- Output --
+   ------------
+
+   procedure Output
+     (Buffer      : aliased Code_Unit_Array;
+      Last        : Natural_32;
+      On_Finished : A0B.Callbacks.Callback) is
+   begin
+      MPM.HW.USART.Put (Buffer, Last, On_Finished);
+   end Output;
+
+end uTUI.Terminal.IO;

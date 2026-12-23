@@ -7,9 +7,11 @@
 pragma Ada_2022;
 
 with A0B.ARMv7M.NVIC_Utilities;
+with A0B.Peripherals.DMA;
 with A0B.Peripherals.USART;
 with A0B.STM32G4.Interrupts;
-with A0B.STM32G4.Peripherals;
+with A0B.STM32G4.Peripherals.RCC;
+with A0B.Storage;
 
 with MPM.HW.Constants;
 with MPM.HW.Pin_Control;
@@ -17,10 +19,19 @@ with MPM.HW.RCC;
 
 package body MPM.HW.USART is
 
-   RTO : constant := 115_200 * 50 / 1000;  --  50 ms
-
    USART3 : A0B.Peripherals.USART.USART_Registers
      with Import, Address => A0B.STM32G4.Peripherals.USART3_Base;
+   DMA1   : A0B.Peripherals.DMA.DMA_Registers
+     with Import, Address => A0B.STM32G4.Peripherals.DMA1_Base;
+   --  DMA1 channel 1 and DMAMUX channel 0, dedicated to USART3 TX.
+   DMAMUX : A0B.Types.Unsigned_32
+     with Import, Volatile_Full_Access,
+          Address => A0B.STM32G4.Peripherals.DMAMUX_Base;
+   --  DMAMUX register definitions are not yet available.
+
+   TX_Channel : constant A0B.Peripherals.DMA.DMA_Channel := 1;
+
+   RTO        : constant := 115_200 * 50 / 1000;  --  50 ms
 
    type Queue_Index is mod 16;
 
@@ -32,7 +43,11 @@ package body MPM.HW.USART is
    Tail    : Queue_Index := 0 with Atomic;
    Pending : uTUI.Terminal.Input_Token := (others => <>);
 
-   Input_Callback : A0B.Callbacks.Callback;
+   Input_Callback  : A0B.Callbacks.Callback;
+   Output_Callback : A0B.Callbacks.Callback;
+
+   procedure DMA1_CH1_Handler
+     with Export, Convention => C, External_Name => "DMA1_CH1_Handler";
 
    procedure USART3_Handler
      with Export, Convention => C, External_Name => "USART3_Handler";
@@ -166,6 +181,28 @@ package body MPM.HW.USART is
       USART3.USART_PRESC.PRESCALER := 0;
    end Configure_USART3;
 
+   ----------------------
+   -- DMA1_CH1_Handler --
+   ----------------------
+
+   procedure DMA1_CH1_Handler is
+      Status : constant A0B.Peripherals.DMA.DMA_ISR_Register :=
+        DMA1.DMA_ISR;
+
+   begin
+      DMA1.Channel (TX_Channel).DMA_CCR.EN := False;
+      USART3.USART_CR3.DMAT := False;
+
+      DMA1.DMA_IFCR :=
+        (Channel =>
+           [TX_Channel => (CGIF => True, others => False),
+            others     => (others => False)]);
+
+      if Status.Channel (TX_Channel).TCIF then
+         A0B.Callbacks.Emit (Output_Callback);
+      end if;
+   end DMA1_CH1_Handler;
+
    -------------
    -- Enqueue --
    -------------
@@ -206,6 +243,27 @@ package body MPM.HW.USART is
       MPM.HW.RCC.Set_USART3_HSI16;
       MPM.HW.RCC.Enable_USART3;
 
+      A0B.STM32G4.Peripherals.RCC.RCC_AHB1ENR.DMA1EN    := True;
+      A0B.STM32G4.Peripherals.RCC.RCC_AHB1ENR.DMAMUX1EN := True;
+
+      declare
+         Clock_Readback : constant
+           A0B.STM32G4.Peripherals.RCC.RCC_AHB1ENR_Register :=
+             A0B.STM32G4.Peripherals.RCC.RCC_AHB1ENR with Unreferenced;
+
+      begin
+         null;
+      end;
+
+      DMAMUX := 29; -- USART3_TX
+      DMA1.Channel (TX_Channel).DMA_CPAR.PA :=
+        A0B.Storage.As_Address (USART3.USART_TDR'Address);
+
+      A0B.ARMv7M.NVIC_Utilities.Clear_Pending
+        (A0B.STM32G4.Interrupts.DMA1_CH1);
+      A0B.ARMv7M.NVIC_Utilities.Enable_Interrupt
+        (A0B.STM32G4.Interrupts.DMA1_CH1);
+
       Configure_USART3;
       MPM.HW.Pin_Control.Configure_USART3_Pins;
 
@@ -223,13 +281,39 @@ package body MPM.HW.USART is
    -- Put --
    ---------
 
-   procedure Put (Code : A0B.Types.Unsigned_8) is
+   procedure Put
+     (Buffer      : aliased uTUI.Code_Unit_Array;
+      Last        : uTUI.Natural_32;
+      On_Finished : A0B.Callbacks.Callback) is
    begin
-      while not USART3.USART_ISR.TXFNF loop
-         null;
-      end loop;
+      if Last < Buffer'First then
+         A0B.Callbacks.Emit (On_Finished);
 
-      USART3.USART_TDR.TDR := A0B.Types.Unsigned_9 (Code);
+         return;
+      end if;
+
+      Output_Callback := On_Finished;
+
+      DMA1.Channel (TX_Channel).DMA_CMAR.MA :=
+        A0B.Storage.As_Address (Buffer (Buffer'First)'Address);
+      DMA1.Channel (TX_Channel).DMA_CNDTR.NDT :=
+        A0B.Types.Unsigned_16 (Last - Buffer'First + 1);
+      DMA1.Channel (TX_Channel).DMA_CCR :=
+        (@ with delta
+           MEM2MEM => False,
+           PL      => A0B.Peripherals.DMA.Low,
+           MSIZE   => A0B.Peripherals.DMA.Byte,
+           PSIZE   => A0B.Peripherals.DMA.Byte,
+           MINC    => True,
+           PINC    => False,
+           CIRC    => False,
+           DIR     => True,
+           TEIE    => True,
+           HTIE    => False,
+           TCIE    => True,
+           EN      => False);
+      USART3.USART_CR3.DMAT := True;
+      DMA1.Channel (TX_Channel).DMA_CCR.EN := True;
    end Put;
 
    ------------------------
