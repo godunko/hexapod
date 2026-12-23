@@ -4,18 +4,19 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
+with uTUI.Application;
+
 with MPM.Console;
+with MPM.Dashboards;
 with MPM.HW.I2C;
 with MPM.HW.INA226;
 with MPM.HW.Pin_Control;
 with MPM.HW.RCC;
 with MPM.HW.USART;
 
-with uTUI.Application;
-with uTUI.Main_Windows;
-
 procedure MPM.Driver is
-   Root : aliased uTUI.Main_Windows.Main_Window;
+   Root : aliased MPM.Dashboards.Dashboard;
+
 begin
    MPM.HW.RCC.Initialize;
    MPM.HW.Pin_Control.Initialize;
