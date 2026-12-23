@@ -30,10 +30,11 @@ command = ["arm-eabi-objcopy", "-O", "binary", "bin/mpm_stm32g431cb.elf", "bin/m
 a0b_tools = "*"
 a0b_stm32g431 = "*"
 utui_core = "~0.1.0-dev"
+gnat_arm_elf = "*"
 
 [[pins]]
 #a0b_armv7m = { path='../subprojects/a0b-armv7m' }
 a0b_tools = { path='../subprojects/a0b-tools' }
 a0b_stm32g4 = { path='../subprojects/a0b-stm32g4' }
 a0b_stm32g431 = { path='../subprojects/a0b-stm32g431' }
-utui_core = { path='../subprojects/utui' }
+utui_core = { path='../subprojects/bretty_core' }
