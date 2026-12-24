@@ -11,7 +11,7 @@ package uTUI.Widgets.MPM_Dashboards is
 private
 
    type Dashboard is limited new uTUI.Widgets.Widget with record
-      Durty : Boolean := True;
+      Dirty : Boolean := True;
    end record;
 
    overriding procedure Query_Draw
@@ -24,8 +24,13 @@ private
 
    overriding procedure On_Bounds_Changed (Self : in out Dashboard);
 
-   overriding procedure On_Event
-     (Self  : in out Dashboard;
-      Event : uTUI.Events.Event);
+   overriding function On_Key_Target
+     (Self      : in out Dashboard;
+      Key       : uTUI.Events.Key_Kind;
+      Modifiers : uTUI.Events.Modifier_Set) return Boolean;
+
+   overriding function On_Code_Point_Target
+     (Self       : in out Dashboard;
+      Code_Point : uTUI.Code_Point) return Boolean;
 
 end uTUI.Widgets.MPM_Dashboards;
