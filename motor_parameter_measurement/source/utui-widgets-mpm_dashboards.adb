@@ -6,7 +6,10 @@
 
 with uTUI.Extents;
 with uTUI.Points;
+with uTUI.Strings;
 with uTUI.Styles;
+
+with MPM.HW.INA226;
 
 package body uTUI.Widgets.MPM_Dashboards is
 
@@ -19,6 +22,8 @@ package body uTUI.Widgets.MPM_Dashboards is
       Canvas : in out uTUI.Canvases.Canvas'Class) is
    begin
       Self.Durty := False;
+
+      MPM.HW.INA226.Read;
 
       Canvas.Fill
         ((Top    => 0,
@@ -35,6 +40,32 @@ package body uTUI.Widgets.MPM_Dashboards is
 
       Canvas.Start_Text ((3, 4), (others => <>));
       Canvas.Put ("Power Current");
+
+      declare
+         V_Bus : A0B.Types.Integer_16
+           with Import, Address => MPM.HW.INA226.Bus'Address;
+         V : constant A0B.Types.Integer_32 :=
+           A0B.Types.Integer_32 (V_Bus) * 1_250 / 1_000;
+         S : constant Wide_Wide_String :=
+           A0B.Types.Integer_32'Wide_Wide_Image (V);
+            --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Bus);
+      begin
+         Canvas.Start_Text ((2, 17), (others => <>));
+         Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
+      end;
+
+      declare
+         I_Shu : A0B.Types.Integer_16
+           with Import, Address => MPM.HW.INA226.Shu'Address;
+         I : constant A0B.Types.Integer_32 :=
+           A0B.Types.Integer_32 (I_Shu) * 250 / 1_000;
+         S : constant Wide_Wide_String :=
+           A0B.Types.Integer_32'Wide_Wide_Image (I);
+            --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Shu);
+      begin
+         Canvas.Start_Text ((3, 17), (others => <>));
+         Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
+      end;
    end Draw;
 
    -----------------------
@@ -79,7 +110,7 @@ package body uTUI.Widgets.MPM_Dashboards is
          Bounds :=
            uTUI.Rectangles.Construct
              (uTUI.Points.Point'(1, 2),
-              uTUI.Extents.Extent'(3, 15));
+              uTUI.Extents.Extent'(3, 20));
          --  Bounds := uTUI.Rectangles.Construct (Origin, Extent);
 
       else

@@ -65,6 +65,8 @@ is
 
    procedure Initialize;
 
+   procedure Read;
+
    Cnf : Configuration_Register;
    Shu : A0B.Types.Unsigned_16;
    Bus : A0B.Types.Unsigned_16;

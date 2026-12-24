@@ -29,14 +29,22 @@ package body MPM.HW.INA226 is
 
       declare
          Value : A0B.Types.Unsigned_16 with Import, Address => Cal'Address;
+
       begin
          MPM.HW.I2C.Read_Register
            (INA_Address, Calibration_Register_Pointer, Value);
       end;
+   end Initialize;
 
-      for J in 1 .. 100 loop
+   ----------
+   -- Read --
+   ----------
+
+   procedure Read is
+   begin
       declare
          Value : A0B.Types.Unsigned_16 with Import, Address => Shu'Address;
+
       begin
          MPM.HW.I2C.Read_Register
            (INA_Address, Shunt_Voltage_Register_Pointer, Value);
@@ -49,7 +57,6 @@ package body MPM.HW.INA226 is
          MPM.HW.I2C.Read_Register
            (INA_Address, Bus_Voltage_Register_Pointer, Value);
       end;
-      end loop;
-   end Initialize;
+   end Read;
 
 end MPM.HW.INA226;
