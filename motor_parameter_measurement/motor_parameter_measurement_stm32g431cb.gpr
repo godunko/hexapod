@@ -28,7 +28,10 @@ project Motor_Parameter_Measurement_STM32G431CB is
    end Compiler;
 
    package Linker is
-      for Switches ("Ada") use ("-Wl,--gc-sections");
+      for Switches ("Ada") use
+        ("-Wl,--gc-sections",
+         "-Wl,-Map=../bin/mpm_stm32g431cb.map",
+         "-Wl,--print-memory-usage");
    end Linker;
 
 end Motor_Parameter_Measurement_STM32G431CB;
