@@ -29,6 +29,16 @@
     {
       "s-macres.adb": { "crate": "bb_runtimes", "path": "src/s-macres__cortexm3.adb" },
       "s-sgshca.adb": { "crate": "bb_runtimes", "path": "src/s-sgshca__cortexm.adb" },
+
+      //  Required for 'Wide_Wide_Image
+      "s-wchstw.ads": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchstw.ads" },
+      "s-wchstw.adb": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchstw.adb" },
+      "s-wchcon.ads": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchcon.ads" },
+      "s-wchcon.adb": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchcon.adb" },
+      "s-wchcnv.ads": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchcnv.ads" },
+      "s-wchcnv.adb": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchcnv.adb" },
+      "s-wchjis.ads": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchjis.ads" },
+      "s-wchjis.adb": { "crate": "bb_runtimes", "path": "gnat_rts_sources/include/rts-sources/full/s-wchjis.adb" },
     },
   },
 
