@@ -28,21 +28,13 @@ package body uTUI.Widgets.MPM_Dashboards is
          (Background => uTUI.Styles.Blue, others => <>));
 
       Canvas.Start_Text ((1, 2), (others => <>));
-      Canvas.Put (Wide_Wide_Character'Pos ('M'));
-      Canvas.Put (Wide_Wide_Character'Pos ('o'));
-      Canvas.Put (Wide_Wide_Character'Pos ('t'));
-      Canvas.Put (Wide_Wide_Character'Pos ('o'));
-      Canvas.Put (Wide_Wide_Character'Pos ('r'));
-      Canvas.Put (Wide_Wide_Character'Pos (' '));
-      Canvas.Put (Wide_Wide_Character'Pos ('D'));
-      Canvas.Put (Wide_Wide_Character'Pos ('a'));
-      Canvas.Put (Wide_Wide_Character'Pos ('s'));
-      Canvas.Put (Wide_Wide_Character'Pos ('h'));
-      Canvas.Put (Wide_Wide_Character'Pos ('b'));
-      Canvas.Put (Wide_Wide_Character'Pos ('o'));
-      Canvas.Put (Wide_Wide_Character'Pos ('a'));
-      Canvas.Put (Wide_Wide_Character'Pos ('r'));
-      Canvas.Put (Wide_Wide_Character'Pos ('d'));
+      Canvas.Put ("Motor Dashboard");
+
+      Canvas.Start_Text ((2, 4), (others => <>));
+      Canvas.Put ("Power Voltage");
+
+      Canvas.Start_Text ((3, 4), (others => <>));
+      Canvas.Put ("Power Current");
    end Draw;
 
    -----------------------
@@ -87,7 +79,7 @@ package body uTUI.Widgets.MPM_Dashboards is
          Bounds :=
            uTUI.Rectangles.Construct
              (uTUI.Points.Point'(1, 2),
-              uTUI.Extents.Extent'(1, 15));
+              uTUI.Extents.Extent'(3, 15));
          --  Bounds := uTUI.Rectangles.Construct (Origin, Extent);
 
       else
