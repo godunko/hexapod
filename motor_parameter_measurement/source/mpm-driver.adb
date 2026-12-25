@@ -5,6 +5,7 @@
 --
 
 with uTUI.Application;
+with uTUI.Widgets.Shells;
 
 with MPM.Console;
 with MPM.Dashboards;
@@ -15,7 +16,8 @@ with MPM.HW.RCC;
 with MPM.HW.USART;
 
 procedure MPM.Driver is
-   Root : aliased MPM.Dashboards.Dashboard;
+   Shell : aliased uTUI.Widgets.Shells.Shell;
+   Root  : aliased MPM.Dashboards.Dashboard;
 
 begin
    MPM.HW.RCC.Initialize;
@@ -24,8 +26,8 @@ begin
    MPM.HW.I2C.Initialize;
 
    MPM.Console.Initialize;
-
-   uTUI.Application.Set_Root (Root'Unchecked_Access);
+   uTUI.Widgets.Shells.Set_Root (Shell, Root'Unchecked_Access);
+   uTUI.Application.Set_Shell (Shell'Unchecked_Access);
    uTUI.Application.Initialize;
 
    MPM.HW.INA226.Initialize;
