@@ -21,8 +21,6 @@ package body uTUI.Widgets.MPM_Dashboards is
      (Self   : in out Dashboard;
       Canvas : in out uTUI.Canvases.Canvas'Class) is
    begin
-      Self.Dirty := False;
-
       MPM.HW.INA226.Read;
 
       Canvas.Fill
@@ -74,7 +72,7 @@ package body uTUI.Widgets.MPM_Dashboards is
 
    overriding procedure On_Bounds_Changed (Self : in out Dashboard) is
    begin
-      Self.Dirty := True;
+      Self.Invalidate;
    end On_Bounds_Changed;
 
    --------------------------
@@ -94,34 +92,12 @@ package body uTUI.Widgets.MPM_Dashboards is
       Key       : uTUI.Events.Key_Kind;
       Modifiers : uTUI.Events.Modifier_Set) return Boolean is
    begin
-      Self.Dirty := True;
+      Self.Invalidate
+        (uTUI.Rectangles.Construct
+           (uTUI.Points.Point'(1, 2),
+            uTUI.Extents.Extent'(3, 20)));
 
       return True;
    end On_Key_Target;
-
-      ----------------
-   -- Query_Draw --
-   ----------------
-
-   overriding procedure Query_Draw
-     (Self   : in out Dashboard;
-      Bounds : out uTUI.Rectangles.Rectangle)
-   is
-      Origin : constant uTUI.Points.Point   := (Row => 0, Column => 0);
-      Extent : constant uTUI.Extents.Extent :=
-        (Rows => Self.Height, Columns => Self.Width);
-
-   begin
-      if Self.Dirty then
-         Bounds :=
-           uTUI.Rectangles.Construct
-             (uTUI.Points.Point'(1, 2),
-              uTUI.Extents.Extent'(3, 20));
-         --  Bounds := uTUI.Rectangles.Construct (Origin, Extent);
-
-      else
-         Bounds := (others => <>);
-      end if;
-   end Query_Draw;
 
 end uTUI.Widgets.MPM_Dashboards;

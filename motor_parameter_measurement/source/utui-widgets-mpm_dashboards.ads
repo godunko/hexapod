@@ -11,12 +11,8 @@ package uTUI.Widgets.MPM_Dashboards is
 private
 
    type Dashboard is limited new uTUI.Widgets.Widget with record
-      Dirty : Boolean := True;
+      null;
    end record;
-
-   overriding procedure Query_Draw
-     (Self   : in out Dashboard;
-      Bounds : out uTUI.Rectangles.Rectangle);
 
    overriding procedure Draw
      (Self   : in out Dashboard;
