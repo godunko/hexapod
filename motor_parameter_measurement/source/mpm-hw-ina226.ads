@@ -7,7 +7,7 @@
 with A0B.Types;
 
 package MPM.HW.INA226
-  with Preelaborate, No_Elaboration_Code_All
+  with Preelaborate
 is
 
    Configuration_Register_Pointer   : constant := 16#00#;
@@ -71,5 +71,6 @@ is
    Shu : A0B.Types.Unsigned_16;
    Bus : A0B.Types.Unsigned_16;
    Cal : A0B.Types.Unsigned_16;
+   Msk : A0B.Types.Unsigned_16;
 
 end MPM.HW.INA226;

@@ -34,6 +34,17 @@ package body MPM.HW.INA226 is
          MPM.HW.I2C.Read_Register
            (INA_Address, Calibration_Register_Pointer, Value);
       end;
+
+      MPM.HW.I2C.Write_Register
+        (INA_Address, Mask_Enable_Register_Pointer, 16#0400#);
+
+      declare
+         Value : A0B.Types.Unsigned_16 with Import, Address => Msk'Address;
+
+      begin
+         MPM.HW.I2C.Read_Register
+           (INA_Address, Mask_Enable_Register_Pointer, Value);
+      end;
    end Initialize;
 
    ----------
@@ -56,6 +67,14 @@ package body MPM.HW.INA226 is
       begin
          MPM.HW.I2C.Read_Register
            (INA_Address, Bus_Voltage_Register_Pointer, Value);
+      end;
+
+      declare
+         Value : A0B.Types.Unsigned_16;
+
+      begin
+         MPM.HW.I2C.Read_Register
+           (INA_Address, Mask_Enable_Register_Pointer, Value);
       end;
    end Read;
 

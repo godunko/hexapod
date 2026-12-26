@@ -7,7 +7,7 @@
 with A0B.Types;
 
 package MPM.HW.I2C
-  with Preelaborate, No_Elaboration_Code_All
+  with Preelaborate
 is
 
    procedure Initialize;
