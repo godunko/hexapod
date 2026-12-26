@@ -17,7 +17,7 @@ package body uTUI.Widgets.MPM_Dashboards is
    Draw_Area : constant uTUI.Rectangles.Rectangle :=
      uTUI.Rectangles.Construct
        (uTUI.Points.Point'(1, 2),
-        uTUI.Extents.Extent'(3, 25));
+        uTUI.Extents.Extent'(6, 25));
 
    Enabled_Style : constant uTUI.Styles.Style :=
      (Foreground => uTUI.Styles.Bright_Yellow, others => <>);
