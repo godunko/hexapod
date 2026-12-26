@@ -100,4 +100,18 @@ package body uTUI.Widgets.MPM_Dashboards is
       return True;
    end On_Key_Target;
 
+   ---------------
+   -- On_Sensor --
+   ---------------
+
+   overriding procedure On_Sensor
+     (Self   : in out Dashboard;
+      Sensor : uTUI.Events.Sensor_Identifier) is
+   begin
+      Self.Invalidate
+        (uTUI.Rectangles.Construct
+           (uTUI.Points.Point'(1, 2),
+            uTUI.Extents.Extent'(3, 20)));
+   end On_Sensor;
+
 end uTUI.Widgets.MPM_Dashboards;

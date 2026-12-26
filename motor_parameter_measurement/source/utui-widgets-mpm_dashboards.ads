@@ -29,4 +29,8 @@ private
      (Self       : in out Dashboard;
       Code_Point : uTUI.Code_Point) return Boolean;
 
+   overriding procedure On_Sensor
+     (Self   : in out Dashboard;
+      Sensor : uTUI.Events.Sensor_Identifier);
+
 end uTUI.Widgets.MPM_Dashboards;
