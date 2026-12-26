@@ -22,4 +22,6 @@ is
 
    procedure Disable_DRV8874;
 
+   function Is_DRV8874_Enabled return Boolean;
+
 end MPM.HW.Pin_Control;

@@ -14,6 +14,14 @@ with MPM.HW.Pin_Control;
 
 package body uTUI.Widgets.MPM_Dashboards is
 
+   Draw_Area : constant uTUI.Rectangles.Rectangle :=
+     uTUI.Rectangles.Construct
+       (uTUI.Points.Point'(1, 2),
+        uTUI.Extents.Extent'(3, 25));
+
+   Enabled_Style : constant uTUI.Styles.Style :=
+     (Foreground => uTUI.Styles.Bright_Yellow, others => <>);
+
    ----------
    -- Draw --
    ----------
@@ -33,12 +41,26 @@ package body uTUI.Widgets.MPM_Dashboards is
 
       Canvas.Start_Text ((1, 2), (others => <>));
       Canvas.Put ("Motor Dashboard");
+      Canvas.Start_Text ((2, 2), (others => <>));
+      Canvas.Put ("---------------");
 
-      Canvas.Start_Text ((2, 4), (others => <>));
+      Canvas.Start_Text ((4, 5), (others => <>));
+      Canvas.Put ("Motor Driver");
+
+      Canvas.Start_Text ((5, 5), (others => <>));
       Canvas.Put ("Power Voltage");
 
-      Canvas.Start_Text ((3, 4), (others => <>));
+      Canvas.Start_Text ((6, 5), (others => <>));
       Canvas.Put ("Power Current");
+
+      if MPM.HW.Pin_Control.Is_DRV8874_Enabled then
+         Canvas.Start_Text ((4, 19), Enabled_Style);
+         Canvas.Put ("Enabled");
+
+      else
+         Canvas.Start_Text ((4, 19), (others => <>));
+         Canvas.Put ("Disabled");
+      end if;
 
       declare
          V_Bus : A0B.Types.Integer_16
@@ -49,7 +71,7 @@ package body uTUI.Widgets.MPM_Dashboards is
            A0B.Types.Integer_32'Wide_Wide_Image (V);
             --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Bus);
       begin
-         Canvas.Start_Text ((2, 17), (others => <>));
+         Canvas.Start_Text ((5, 18), (others => <>));
          Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
       end;
 
@@ -62,7 +84,7 @@ package body uTUI.Widgets.MPM_Dashboards is
            A0B.Types.Integer_32'Wide_Wide_Image (I);
             --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Shu);
       begin
-         Canvas.Start_Text ((3, 17), (others => <>));
+         Canvas.Start_Text ((6, 18), (others => <>));
          Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
       end;
    end Draw;
@@ -87,20 +109,14 @@ package body uTUI.Widgets.MPM_Dashboards is
       if Code_Point = uTUI.DIGIT_ZERO then
          MPM.HW.Pin_Control.Disable_DRV8874;
 
-         Self.Invalidate
-           (uTUI.Rectangles.Construct
-              (uTUI.Points.Point'(1, 2),
-               uTUI.Extents.Extent'(3, 20)));
+         Self.Invalidate (Draw_Area);
 
          return True;
 
       elsif Code_Point = uTUI.DIGIT_ONE then
          MPM.HW.Pin_Control.Enable_DRV8874;
 
-         Self.Invalidate
-           (uTUI.Rectangles.Construct
-              (uTUI.Points.Point'(1, 2),
-               uTUI.Extents.Extent'(3, 20)));
+         Self.Invalidate (Draw_Area);
 
          return True;
       end if;
@@ -117,10 +133,7 @@ package body uTUI.Widgets.MPM_Dashboards is
       Key       : uTUI.Events.Key_Kind;
       Modifiers : uTUI.Events.Modifier_Set) return Boolean is
    begin
-      Self.Invalidate
-        (uTUI.Rectangles.Construct
-           (uTUI.Points.Point'(1, 2),
-            uTUI.Extents.Extent'(3, 20)));
+      Self.Invalidate (Draw_Area);
 
       return True;
    end On_Key_Target;
@@ -133,10 +146,7 @@ package body uTUI.Widgets.MPM_Dashboards is
      (Self   : in out Dashboard;
       Sensor : uTUI.Events.Sensor_Identifier) is
    begin
-      Self.Invalidate
-        (uTUI.Rectangles.Construct
-           (uTUI.Points.Point'(1, 2),
-            uTUI.Extents.Extent'(3, 20)));
+      Self.Invalidate (Draw_Area);
    end On_Sensor;
 
 end uTUI.Widgets.MPM_Dashboards;

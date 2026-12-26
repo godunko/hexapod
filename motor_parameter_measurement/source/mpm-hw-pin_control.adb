@@ -166,4 +166,13 @@ package body MPM.HW.Pin_Control is
       Configure_DRV8874_Pins;
    end Initialize;
 
+   ------------------------
+   -- Is_DRV8874_Enabled --
+   ------------------------
+
+   function Is_DRV8874_Enabled return Boolean is
+   begin
+      return GPIOB.GPIO_IDR.ID (DRV8874_nSLEEP);
+   end Is_DRV8874_Enabled;
+
 end MPM.HW.Pin_Control;
