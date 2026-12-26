@@ -24,6 +24,9 @@ package body MPM.HW.Pin_Control is
    USART3_TX      : constant GPIO_Line_Identifier := 10;  --  B
    USART3_RX      : constant GPIO_Line_Identifier := 11;  --  B
    DRV8874_nSLEEP : constant GPIO_Line_Identifier := 12;  --  B
+   DRV8874_IN1    : constant GPIO_Line_Identifier := 13;  --  B
+   DRV8874_IN2    : constant GPIO_Line_Identifier := 14;  --  B
+   DRV8874_nFAULT : constant GPIO_Line_Identifier := 15;  --  B
 
    GPIOA : A0B.Peripherals.GPIO.GPIO_Registers
      with Import, Address => A0B.STM32G4.Peripherals.GPIOA_Base;
@@ -51,6 +54,28 @@ package body MPM.HW.Pin_Control is
         A0B.Peripherals.GPIO.No_Pull;
       GPIOB.GPIO_MODER.MODER (DRV8874_nSLEEP)     :=
         A0B.Peripherals.GPIO.Output;
+
+      GPIOB.GPIO_OTYPER.OTYPER (DRV8874_IN1)   :=
+        A0B.Peripherals.GPIO.Push_Pull;
+      GPIOB.GPIO_OSPEEDR.OSPEEDR (DRV8874_IN1) :=
+        A0B.Peripherals.GPIO.Low;
+      GPIOB.GPIO_PUPDR.PUPDR (DRV8874_IN1)     :=
+        A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_MODER.MODER (DRV8874_IN1)     :=
+        A0B.Peripherals.GPIO.Output;
+      GPIOB.GPIO_OTYPER.OTYPER (DRV8874_IN2)   :=
+        A0B.Peripherals.GPIO.Push_Pull;
+      GPIOB.GPIO_OSPEEDR.OSPEEDR (DRV8874_IN2) :=
+        A0B.Peripherals.GPIO.Low;
+      GPIOB.GPIO_PUPDR.PUPDR (DRV8874_IN2)     :=
+        A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_MODER.MODER (DRV8874_IN2)     :=
+        A0B.Peripherals.GPIO.Output;
+
+      GPIOB.GPIO_PUPDR.PUPDR (DRV8874_nFAULT) :=
+        A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_MODER.MODER (DRV8874_nFAULT) :=
+        A0B.Peripherals.GPIO.Input;
    end Configure_DRV8874_Pins;
 
    -------------------------
@@ -154,6 +179,29 @@ package body MPM.HW.Pin_Control is
       end if;
    end EXTI15_10_Handler;
 
+   ----------------------
+   -- Get_DRV8874_Mode --
+   ----------------------
+
+   function Get_DRV8874_Mode return DRV8874_Mode_State is
+   begin
+      if not Is_DRV8874_Enabled then
+         return Sleep_Mode;
+
+      elsif GPIOB.GPIO_IDR.ID (DRV8874_IN1) then
+         return
+           (if GPIOB.GPIO_IDR.ID (DRV8874_IN2)
+            then Brake_Mode
+            else Forward_Mode);
+
+      else
+         return
+           (if GPIOB.GPIO_IDR.ID (DRV8874_IN2)
+            then Reverse_Mode
+            else Coast_Mode);
+      end if;
+   end Get_DRV8874_Mode;
+
    ----------------
    -- Initialize --
    ----------------
@@ -166,6 +214,15 @@ package body MPM.HW.Pin_Control is
       Configure_DRV8874_Pins;
    end Initialize;
 
+   ----------------------
+   -- Is_DRV8874_Fault --
+   ----------------------
+
+   function Is_DRV8874_Fault return Boolean is
+   begin
+      return not GPIOB.GPIO_IDR.ID (DRV8874_nFAULT);
+   end Is_DRV8874_Fault;
+
    ------------------------
    -- Is_DRV8874_Enabled --
    ------------------------
@@ -174,5 +231,53 @@ package body MPM.HW.Pin_Control is
    begin
       return GPIOB.GPIO_IDR.ID (DRV8874_nSLEEP);
    end Is_DRV8874_Enabled;
+
+   ----------------------
+   -- Set_DRV8874_Mode --
+   ----------------------
+
+   procedure Set_DRV8874_Mode (Mode : DRV8874_Mode_State) is
+   begin
+      case Mode is
+         when Sleep_Mode =>
+            GPIOB.GPIO_BSRR :=
+              (BR     => (DRV8874_nSLEEP => True, others => <>),
+               others => <>);
+
+         when Coast_Mode =>
+            GPIOB.GPIO_BSRR :=
+              (BS => (DRV8874_nSLEEP => True, others => <>),
+               BR => (DRV8874_IN1 | DRV8874_IN2 => True, others => <>));
+            --  Enable_DRV8874;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN1) := False;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN2) := False;
+
+         when Forward_Mode =>
+            GPIOB.GPIO_BSRR :=
+              (BS => (DRV8874_nSLEEP | DRV8874_IN2 => True, others => <>),
+               BR => (DRV8874_IN1 => True, others => <>));
+            --  Enable_DRV8874;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN1) := True;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN2) := False;
+
+         when Reverse_Mode =>
+            GPIOB.GPIO_BSRR :=
+              (BS => (DRV8874_nSLEEP | DRV8874_IN1 => True, others => <>),
+               BR => (DRV8874_IN2 => True, others => <>));
+            --  Enable_DRV8874;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN1) := False;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN2) := True;
+
+         when Brake_Mode =>
+            GPIOB.GPIO_BSRR :=
+              (BS =>
+                (DRV8874_nSLEEP | DRV8874_IN1 | DRV8874_IN2 => True,
+                 others => <>),
+               BR => (others => <>));
+            --  Enable_DRV8874;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN1) := True;
+            --  GPIOB.GPIO_ODR.ODR (DRV8874_IN2) := True;
+      end case;
+   end Set_DRV8874_Mode;
 
 end MPM.HW.Pin_Control;

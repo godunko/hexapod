@@ -17,10 +17,40 @@ package body uTUI.Widgets.MPM_Dashboards is
    Draw_Area : constant uTUI.Rectangles.Rectangle :=
      uTUI.Rectangles.Construct
        (uTUI.Points.Point'(1, 2),
-        uTUI.Extents.Extent'(6, 25));
+        uTUI.Extents.Extent'(9, 25));
 
    Enabled_Style : constant uTUI.Styles.Style :=
      (Foreground => uTUI.Styles.Bright_Yellow, others => <>);
+   Fault_Style   : constant uTUI.Styles.Style :=
+     (Foreground => uTUI.Styles.Bright_Red, others => <>);
+   Good_Style    : constant uTUI.Styles.Style :=
+     (Foreground => uTUI.Styles.Bright_Green, others => <>);
+
+   Motor_Driver_Status_Label : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(5, 7);
+   Motor_Driver_Status_Value : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(5, 19);
+   Motor_Driver_State_Label  : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(6, 7);
+   Motor_Driver_State_Value  : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(6, 19);
+   Motor_Driver_Mode_Label   : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(7, 7);
+   Motor_Driver_Mode_Value   : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(7, 19);
+
+   Power_Voltage_Label      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(8, 5);
+   Power_Voltage_Value      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(8, 18);
+   Power_Voltage_Units      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(8, 26);
+   Power_Current_Label      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(9, 5);
+   Power_Current_Value      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(9, 18);
+   Power_Current_Units      : constant uTUI.Points.Point :=
+     uTUI.Points.Point'(9, 26);
 
    procedure Format is
      new uTUI.Formatters.Format_Integer (Integer_32);
@@ -54,25 +84,54 @@ package body uTUI.Widgets.MPM_Dashboards is
 
       Canvas.Start_Text ((4, 5), (others => <>));
       Canvas.Put ("Motor Driver");
+      Canvas.Start_Text (Motor_Driver_Status_Label, (others => <>));
+      Canvas.Put ("Status");
+      Canvas.Start_Text (Motor_Driver_State_Label, (others => <>));
+      Canvas.Put ("State");
+      Canvas.Start_Text (Motor_Driver_Mode_Label, (others => <>));
+      Canvas.Put ("Mode");
 
-      Canvas.Start_Text ((5, 5), (others => <>));
+      if MPM.HW.Pin_Control.Is_DRV8874_Fault then
+         Canvas.Start_Text (Motor_Driver_Status_Value, Fault_Style);
+         Canvas.Put ("Fault");
+      else
+         Canvas.Start_Text (Motor_Driver_Status_Value, Good_Style);
+         Canvas.Put ("Good");
+      end if;
+
+      Canvas.Start_Text (Motor_Driver_Mode_Value, (others => <>));
+
+      case MPM.HW.Pin_Control.Get_DRV8874_Mode is
+         when MPM.HW.Pin_Control.Sleep_Mode =>
+            Canvas.Put ("Sleep");
+         when MPM.HW.Pin_Control.Forward_Mode =>
+            Canvas.Put ("Forward");
+         when MPM.HW.Pin_Control.Reverse_Mode =>
+            Canvas.Put ("Reverse");
+         when MPM.HW.Pin_Control.Brake_Mode =>
+            Canvas.Put ("Brake");
+         when MPM.HW.Pin_Control.Coast_Mode =>
+            Canvas.Put ("Coast");
+      end case;
+
+      Canvas.Start_Text (Power_Voltage_Label, (others => <>));
       Canvas.Put ("Power Voltage");
-      Canvas.Start_Text ((5, 26), (others => <>));
+      Canvas.Start_Text (Power_Voltage_Units, (others => <>));
       Canvas.Put ("mV");
       --  Canvas.Put ("㎷");
 
-      Canvas.Start_Text ((6, 5), (others => <>));
+      Canvas.Start_Text (Power_Current_Label, (others => <>));
       Canvas.Put ("Power Current");
-      Canvas.Start_Text ((6, 26), (others => <>));
+      Canvas.Start_Text (Power_Current_Units, (others => <>));
       Canvas.Put ("mA");
       --  Canvas.Put ("㎃");
 
       if MPM.HW.Pin_Control.Is_DRV8874_Enabled then
-         Canvas.Start_Text ((4, 19), Enabled_Style);
+         Canvas.Start_Text (Motor_Driver_State_Value, Enabled_Style);
          Canvas.Put ("Enabled");
 
       else
-         Canvas.Start_Text ((4, 19), (others => <>));
+         Canvas.Start_Text (Motor_Driver_State_Value, (others => <>));
          Canvas.Put ("Disabled");
       end if;
 
@@ -98,7 +157,9 @@ package body uTUI.Widgets.MPM_Dashboards is
             Status  => Status);
 
          Canvas.Start_Text
-           ((5, Column_Coordinate (18 + 6 - (Buffer'Last - First))),
+           ((Power_Voltage_Value.Row,
+             Power_Voltage_Value.Column + 6
+               - Column_Displacement (Buffer'Last - First)),
             (others => <>));
 
          for C of Buffer (First .. Buffer'Last) loop
@@ -128,7 +189,9 @@ package body uTUI.Widgets.MPM_Dashboards is
             Status  => Status);
 
          Canvas.Start_Text
-           ((6, Column_Coordinate (18 + 6 - (Buffer'Last - First))),
+           ((Power_Current_Value.Row,
+             Power_Current_Value.Column + 6
+               - Column_Displacement (Buffer'Last - First)),
             (others => <>));
 
          for C of Buffer (First .. Buffer'Last) loop
@@ -162,7 +225,28 @@ package body uTUI.Widgets.MPM_Dashboards is
          return True;
 
       elsif Code_Point = uTUI.DIGIT_ONE then
-         MPM.HW.Pin_Control.Enable_DRV8874;
+         MPM.HW.Pin_Control.Set_DRV8874_Mode (MPM.HW.Pin_Control.Coast_Mode);
+
+         Self.Invalidate (Draw_Area);
+
+         return True;
+
+      elsif Code_Point = uTUI.DIGIT_TWO then
+         MPM.HW.Pin_Control.Set_DRV8874_Mode (MPM.HW.Pin_Control.Reverse_Mode);
+
+         Self.Invalidate (Draw_Area);
+
+         return True;
+
+      elsif Code_Point = uTUI.DIGIT_THREE then
+         MPM.HW.Pin_Control.Set_DRV8874_Mode (MPM.HW.Pin_Control.Forward_Mode);
+
+         Self.Invalidate (Draw_Area);
+
+         return True;
+
+      elsif Code_Point = uTUI.DIGIT_FOUR then
+         MPM.HW.Pin_Control.Set_DRV8874_Mode (MPM.HW.Pin_Control.Brake_Mode);
 
          Self.Invalidate (Draw_Area);
 
