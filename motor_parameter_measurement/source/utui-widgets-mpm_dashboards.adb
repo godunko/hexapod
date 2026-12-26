@@ -10,6 +10,7 @@ with uTUI.Strings;
 with uTUI.Styles;
 
 with MPM.HW.INA226;
+with MPM.HW.Pin_Control;
 
 package body uTUI.Widgets.MPM_Dashboards is
 
@@ -81,7 +82,31 @@ package body uTUI.Widgets.MPM_Dashboards is
 
    overriding function On_Code_Point_Target
      (Self       : in out Dashboard;
-      Code_Point : uTUI.Code_Point) return Boolean is (False);
+      Code_Point : uTUI.Code_Point) return Boolean is
+   begin
+      if Code_Point = uTUI.DIGIT_ZERO then
+         MPM.HW.Pin_Control.Disable_DRV8874;
+
+         Self.Invalidate
+           (uTUI.Rectangles.Construct
+              (uTUI.Points.Point'(1, 2),
+               uTUI.Extents.Extent'(3, 20)));
+
+         return True;
+
+      elsif Code_Point = uTUI.DIGIT_ONE then
+         MPM.HW.Pin_Control.Enable_DRV8874;
+
+         Self.Invalidate
+           (uTUI.Rectangles.Construct
+              (uTUI.Points.Point'(1, 2),
+               uTUI.Extents.Extent'(3, 20)));
+
+         return True;
+      end if;
+
+      return False;
+   end On_Code_Point_Target;
 
    -------------------
    -- On_Key_Target --

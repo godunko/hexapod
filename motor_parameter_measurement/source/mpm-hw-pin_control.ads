@@ -18,4 +18,8 @@ is
 
    procedure Configure_INA226 (Callback : A0B.Callbacks.Callback);
 
+   procedure Enable_DRV8874;
+
+   procedure Disable_DRV8874;
+
 end MPM.HW.Pin_Control;

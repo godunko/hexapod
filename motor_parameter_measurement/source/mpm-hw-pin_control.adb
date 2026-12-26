@@ -16,11 +16,14 @@ with MPM.HW.RCC;
 
 package body MPM.HW.Pin_Control is
 
-   I2C2_SCL  : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 9;   --  A
-   I2C2_SDA  : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 8;   --  A
-   INA_ALERT : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 10;  --  A
-   USART3_TX : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 10;  --  B
-   USART3_RX : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 11;  --  B
+   subtype GPIO_Line_Identifier is A0B.Peripherals.GPIO.GPIO_Line_Identifier;
+
+   I2C2_SCL       : constant GPIO_Line_Identifier := 9;   --  A
+   I2C2_SDA       : constant GPIO_Line_Identifier := 8;   --  A
+   INA226_ALERT   : constant GPIO_Line_Identifier := 10;  --  A
+   USART3_TX      : constant GPIO_Line_Identifier := 10;  --  B
+   USART3_RX      : constant GPIO_Line_Identifier := 11;  --  B
+   DRV8874_nSLEEP : constant GPIO_Line_Identifier := 12;  --  B
 
    GPIOA : A0B.Peripherals.GPIO.GPIO_Registers
      with Import, Address => A0B.STM32G4.Peripherals.GPIOA_Base;
@@ -31,6 +34,24 @@ package body MPM.HW.Pin_Control is
 
    procedure EXTI15_10_Handler
      with Export, Convention => C, External_Name => "EXTI15_10_Handler";
+
+   procedure Configure_DRV8874_Pins;
+
+   ----------------------------
+   -- Configure_DRV8874_Pins --
+   ----------------------------
+
+   procedure Configure_DRV8874_Pins is
+   begin
+      GPIOB.GPIO_OTYPER.OTYPER (DRV8874_nSLEEP)   :=
+        A0B.Peripherals.GPIO.Push_Pull;
+      GPIOB.GPIO_OSPEEDR.OSPEEDR (DRV8874_nSLEEP) :=
+        A0B.Peripherals.GPIO.Low;
+      GPIOB.GPIO_PUPDR.PUPDR (DRV8874_nSLEEP)     :=
+        A0B.Peripherals.GPIO.No_Pull;
+      GPIOB.GPIO_MODER.MODER (DRV8874_nSLEEP)     :=
+        A0B.Peripherals.GPIO.Output;
+   end Configure_DRV8874_Pins;
 
    -------------------------
    -- Configure_I2C2_Pins --
@@ -69,8 +90,8 @@ package body MPM.HW.Pin_Control is
          null;
       end;
 
-      GPIOA.GPIO_PUPDR.PUPDR (INA_ALERT) := A0B.Peripherals.GPIO.No_Pull;
-      GPIOA.GPIO_MODER.MODER (INA_ALERT) := A0B.Peripherals.GPIO.Input;
+      GPIOA.GPIO_PUPDR.PUPDR (INA226_ALERT) := A0B.Peripherals.GPIO.No_Pull;
+      GPIOA.GPIO_MODER.MODER (INA226_ALERT) := A0B.Peripherals.GPIO.Input;
       A0B.STM32G431.SVD.SYSCFG.SYSCFG_Periph.EXTICR3.EXTI.Arr (10) := 0;
       A0B.STM32G431.SVD.EXTI.EXTI_Periph.RTSR1.RT.Arr (10) := False;
       A0B.STM32G431.SVD.EXTI.EXTI_Periph.FTSR1.FT.Arr (10) := True;
@@ -101,6 +122,26 @@ package body MPM.HW.Pin_Control is
    end Configure_USART3_Pins;
 
    -----------------------
+   -- Disable_DRV8874 --
+   -----------------------
+
+   procedure Disable_DRV8874 is
+   begin
+      GPIOB.GPIO_BSRR :=
+        (BR => (DRV8874_nSLEEP => True, others => <>), others => <>);
+   end Disable_DRV8874;
+
+   ----------------------
+   -- Enable_DRV8874 --
+   ----------------------
+
+   procedure Enable_DRV8874 is
+   begin
+      GPIOB.GPIO_BSRR :=
+        (BS => (DRV8874_nSLEEP => True, others => <>), others => <>);
+   end Enable_DRV8874;
+
+   -----------------------
    -- EXTI15_10_Handler --
    -----------------------
 
@@ -121,6 +162,8 @@ package body MPM.HW.Pin_Control is
    begin
       MPM.HW.RCC.Enable_GPIOA;
       MPM.HW.RCC.Enable_GPIOB;
+
+      Configure_DRV8874_Pins;
    end Initialize;
 
 end MPM.HW.Pin_Control;
