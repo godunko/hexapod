@@ -4,8 +4,10 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
+with A0B.Callbacks;
+
 package MPM.HW.Pin_Control
-  with Preelaborate, No_Elaboration_Code_All
+  with Preelaborate
 is
 
    procedure Initialize;
@@ -13,5 +15,7 @@ is
    procedure Configure_I2C2_Pins;
 
    procedure Configure_USART3_Pins;
+
+   procedure Configure_INA226 (Callback : A0B.Callbacks.Callback);
 
 end MPM.HW.Pin_Control;

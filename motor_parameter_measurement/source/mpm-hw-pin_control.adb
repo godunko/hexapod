@@ -4,7 +4,12 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
+with A0B.ARMv7M.NVIC_Utilities;
 with A0B.Peripherals.GPIO;
+with A0B.STM32G4.Interrupts;
+with A0B.STM32G4.Peripherals.RCC;
+with A0B.STM32G431.SVD.EXTI;
+with A0B.STM32G431.SVD.SYSCFG;
 with A0B.STM32G4.Peripherals;
 
 with MPM.HW.RCC;
@@ -13,6 +18,7 @@ package body MPM.HW.Pin_Control is
 
    I2C2_SCL  : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 9;   --  A
    I2C2_SDA  : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 8;   --  A
+   INA_ALERT : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 10;  --  A
    USART3_TX : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 10;  --  B
    USART3_RX : constant A0B.Peripherals.GPIO.GPIO_Line_Identifier := 11;  --  B
 
@@ -20,6 +26,11 @@ package body MPM.HW.Pin_Control is
      with Import, Address => A0B.STM32G4.Peripherals.GPIOA_Base;
    GPIOB : A0B.Peripherals.GPIO.GPIO_Registers
      with Import, Address => A0B.STM32G4.Peripherals.GPIOB_Base;
+
+   INA226_Callback : A0B.Callbacks.Callback;
+
+   procedure EXTI15_10_Handler
+     with Export, Convention => C, External_Name => "EXTI15_10_Handler";
 
    -------------------------
    -- Configure_I2C2_Pins --
@@ -40,6 +51,38 @@ package body MPM.HW.Pin_Control is
       GPIOA.GPIO_MODER.MODER (I2C2_SDA)     := A0B.Peripherals.GPIO.Alternate;
    end Configure_I2C2_Pins;
 
+   ----------------------
+   -- Configure_INA226 --
+   ----------------------
+
+   procedure Configure_INA226 (Callback : A0B.Callbacks.Callback) is
+   begin
+      INA226_Callback := Callback;
+
+      A0B.STM32G4.Peripherals.RCC.RCC_APB2ENR.SYSCFGEN := True;
+
+      declare
+         Readback : constant
+           A0B.STM32G4.Peripherals.RCC.RCC_APB2ENR_Register :=
+           A0B.STM32G4.Peripherals.RCC.RCC_APB2ENR with Unreferenced;
+      begin
+         null;
+      end;
+
+      GPIOA.GPIO_PUPDR.PUPDR (INA_ALERT) := A0B.Peripherals.GPIO.No_Pull;
+      GPIOA.GPIO_MODER.MODER (INA_ALERT) := A0B.Peripherals.GPIO.Input;
+      A0B.STM32G431.SVD.SYSCFG.SYSCFG_Periph.EXTICR3.EXTI.Arr (10) := 0;
+      A0B.STM32G431.SVD.EXTI.EXTI_Periph.RTSR1.RT.Arr (10) := False;
+      A0B.STM32G431.SVD.EXTI.EXTI_Periph.FTSR1.FT.Arr (10) := True;
+      A0B.STM32G431.SVD.EXTI.EXTI_Periph.PR1 :=
+        (PIF => (As_Array => False, Val => 16#400#), others => <>);
+      A0B.ARMv7M.NVIC_Utilities.Clear_Pending
+        (A0B.STM32G4.Interrupts.EXTI15_10);
+      A0B.STM32G431.SVD.EXTI.EXTI_Periph.IMR1.Arr (10) := True;
+      A0B.ARMv7M.NVIC_Utilities.Enable_Interrupt
+        (A0B.STM32G4.Interrupts.EXTI15_10);
+   end Configure_INA226;
+
    ---------------------------
    -- Configure_USART3_Pins --
    ---------------------------
@@ -56,6 +99,19 @@ package body MPM.HW.Pin_Control is
       GPIOB.GPIO_AFR.AFR (USART3_RX)         := 7;
       GPIOB.GPIO_MODER.MODER (USART3_RX)     := A0B.Peripherals.GPIO.Alternate;
    end Configure_USART3_Pins;
+
+   -----------------------
+   -- EXTI15_10_Handler --
+   -----------------------
+
+   procedure EXTI15_10_Handler is
+   begin
+      if A0B.STM32G431.SVD.EXTI.EXTI_Periph.PR1.PIF.Arr (10) then
+         A0B.STM32G431.SVD.EXTI.EXTI_Periph.PR1 :=
+           (PIF => (As_Array => False, Val => 16#400#), others => <>);
+         A0B.Callbacks.Emit (INA226_Callback);
+      end if;
+   end EXTI15_10_Handler;
 
    ----------------
    -- Initialize --
