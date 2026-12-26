@@ -10,14 +10,14 @@ with uTUI.Application;
 with uTUI.Widgets.Shells;
 
 with MPM.Dashboards;
-with MPM.HW.Pin_Control;
+with MPM.HW.INA226;
 
 package body MPM.Application is
 
-   procedure On_INA226_Alert;
+   procedure On_INA226_Changed;
 
-   package On_INA226_Alert_Callbacks is
-     new A0B.Callbacks.Generic_Parameterless (On_INA226_Alert);
+   package On_INA226_Changed_Callbacks is
+     new A0B.Callbacks.Generic_Parameterless (On_INA226_Changed);
 
    Shell : aliased uTUI.Widgets.Shells.Shell;
    Root  : aliased MPM.Dashboards.Dashboard;
@@ -39,17 +39,17 @@ package body MPM.Application is
       uTUI.Widgets.Shells.Set_Root (Shell, Root'Unchecked_Access);
       uTUI.Application.Set_Shell (Shell'Unchecked_Access);
 
-      MPM.HW.Pin_Control.Configure_INA226 (On_INA226_Alert_Callbacks.Create);
+      MPM.HW.INA226.Initialize (On_INA226_Changed_Callbacks.Create);
    end Initialize;
 
-   ---------------------
-   -- On_INA226_Alert --
-   ---------------------
+   -----------------------
+   -- On_INA226_Changed --
+   -----------------------
 
-   procedure On_INA226_Alert is
+   procedure On_INA226_Changed is
    begin
       uTUI.Application.Notify (0);
-   end On_INA226_Alert;
+   end On_INA226_Changed;
 
    ---------
    -- Run --

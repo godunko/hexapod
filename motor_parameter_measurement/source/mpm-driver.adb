@@ -7,7 +7,6 @@
 with MPM.Application;
 with MPM.Console;
 with MPM.HW.I2C;
-with MPM.HW.INA226;
 with MPM.HW.Pin_Control;
 with MPM.HW.RCC;
 with MPM.HW.USART;
@@ -21,8 +20,6 @@ begin
 
    MPM.Console.Initialize;
    MPM.Application.Initialize;
-
-   MPM.HW.INA226.Initialize;
 
    MPM.Application.Run;
    MPM.Application.Finalize;
