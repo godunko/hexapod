@@ -4,13 +4,14 @@
 --  SPDX-License-Identifier: Apache-2.0
 --
 
+with A0B.Callbacks;
 with A0B.Types;
 
 package MPM.HW.INA226
   with Preelaborate
 is
 
-   Configuration_Register_Pointer   : constant := 16#00#;
+   Configuration_Register_Pointer  : constant := 16#00#;
    Shunt_Voltage_Register_Pointer   : constant := 16#01#;
    Bus_Voltage_Register_Pointer     : constant := 16#02#;
    Power_Register_Pointer           : constant := 16#03#;
@@ -63,13 +64,21 @@ is
       RST            at 0 range 15 .. 15;
    end record;
 
-   procedure Initialize;
+   type Measurement is record
+      Shunt_Voltage : A0B.Types.Integer_16;
+      Bus_Voltage   : A0B.Types.Unsigned_16;
+   end record with Size => 32;
 
-   procedure Read;
+   Latest_Measurement : Measurement := (0, 0)
+     with Atomic, Alignment => 4;
+   --  Published only after both voltage registers and Mask/Enable have
+   --  been read successfully. Copy the whole object to obtain a snapshot.
+
+   procedure Initialize (On_Changed : A0B.Callbacks.Callback);
+   --  Start asynchronous configuration and connect ALERT to acquisition.
+   --  On_Changed runs in interrupt context after publishing a measurement.
 
    Cnf : Configuration_Register;
-   Shu : A0B.Types.Unsigned_16;
-   Bus : A0B.Types.Unsigned_16;
    Cal : A0B.Types.Unsigned_16;
    Msk : A0B.Types.Unsigned_16;
 
