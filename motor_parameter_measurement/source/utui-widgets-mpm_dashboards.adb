@@ -5,8 +5,8 @@
 --
 
 with uTUI.Extents;
+with uTUI.Formatters;
 with uTUI.Points;
-with uTUI.Strings;
 with uTUI.Styles;
 
 with MPM.HW.INA226;
@@ -22,16 +22,24 @@ package body uTUI.Widgets.MPM_Dashboards is
    Enabled_Style : constant uTUI.Styles.Style :=
      (Foreground => uTUI.Styles.Bright_Yellow, others => <>);
 
+   procedure Format is
+     new uTUI.Formatters.Format_Integer (Integer_32);
+
    ----------
    -- Draw --
    ----------
 
    overriding procedure Draw
      (Self   : in out Dashboard;
-      Canvas : in out uTUI.Canvases.Canvas'Class) is
-   begin
-      MPM.HW.INA226.Read;
+      Canvas : in out uTUI.Canvases.Canvas'Class)
+   is
+      Measurement : constant MPM.HW.INA226.Measurement :=
+        MPM.HW.INA226.Latest_Measurement;
+      Buffer      : uTUI.Code_Point_Array (1 .. 32);
+      First       : Positive_32;
+      Status      : uTUI.Formatters.Format_Status;
 
+   begin
       Canvas.Fill
         ((Top    => 0,
           Right  => 0 + Self.Width,
@@ -49,9 +57,15 @@ package body uTUI.Widgets.MPM_Dashboards is
 
       Canvas.Start_Text ((5, 5), (others => <>));
       Canvas.Put ("Power Voltage");
+      Canvas.Start_Text ((5, 26), (others => <>));
+      Canvas.Put ("mV");
+      --  Canvas.Put ("㎷");
 
       Canvas.Start_Text ((6, 5), (others => <>));
       Canvas.Put ("Power Current");
+      Canvas.Start_Text ((6, 26), (others => <>));
+      Canvas.Put ("mA");
+      --  Canvas.Put ("㎃");
 
       if MPM.HW.Pin_Control.Is_DRV8874_Enabled then
          Canvas.Start_Text ((4, 19), Enabled_Style);
@@ -63,29 +77,63 @@ package body uTUI.Widgets.MPM_Dashboards is
       end if;
 
       declare
-         V_Bus : A0B.Types.Integer_16
-           with Import, Address => MPM.HW.INA226.Bus'Address;
          V : constant A0B.Types.Integer_32 :=
-           A0B.Types.Integer_32 (V_Bus) * 1_250 / 1_000;
-         S : constant Wide_Wide_String :=
-           A0B.Types.Integer_32'Wide_Wide_Image (V);
-            --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Bus);
+           A0B.Types.Integer_32 (Measurement.Bus_Voltage) * 1_250 / 1_000;
+
       begin
-         Canvas.Start_Text ((5, 18), (others => <>));
-         Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
+         Format
+           (Value   => V,
+            Profile => (Minimum_Digits => 1,
+                        Sign           => uTUI.Formatters.Negative_Only,
+                        Minus_Sign     => uTUI.MINUS_SIGN,
+                        Plus_Sign      => uTUI.PLUS_SIGN,
+                        Fill_Sign      => uTUI.SPACE,
+                        Zero_Digit     => uTUI.DIGIT_ZERO,
+                        Grouping       =>
+                          (Primary_Group   => 3,
+                           Secondary_Group => 3,
+                           Separator       => uTUI.SPACE)),
+            Output  => Buffer,
+            First   => First,
+            Status  => Status);
+
+         Canvas.Start_Text
+           ((5, Column_Coordinate (18 + 6 - (Buffer'Last - First))),
+            (others => <>));
+
+         for C of Buffer (First .. Buffer'Last) loop
+            Canvas.Put (C);
+         end loop;
       end;
 
       declare
-         I_Shu : A0B.Types.Integer_16
-           with Import, Address => MPM.HW.INA226.Shu'Address;
          I : constant A0B.Types.Integer_32 :=
-           A0B.Types.Integer_32 (I_Shu) * 250 / 1_000;
-         S : constant Wide_Wide_String :=
-           A0B.Types.Integer_32'Wide_Wide_Image (I);
-            --  A0B.Types.Unsigned_16'Wide_Wide_Image (MPM.HW.INA226.Shu);
+           A0B.Types.Integer_32 (Measurement.Shunt_Voltage) * 250 / 1_000;
+
       begin
-         Canvas.Start_Text ((6, 18), (others => <>));
-         Canvas.Put (uTUI.Strings.As_String_Literal_View (S));
+         Format
+           (Value   => I,
+            Profile => (Minimum_Digits => 1,
+                        Sign           => uTUI.Formatters.Negative_Only,
+                        Minus_Sign     => uTUI.MINUS_SIGN,
+                        Plus_Sign      => uTUI.PLUS_SIGN,
+                        Fill_Sign      => uTUI.SPACE,
+                        Zero_Digit     => uTUI.DIGIT_ZERO,
+                        Grouping       =>
+                          (Primary_Group   => 3,
+                           Secondary_Group => 3,
+                           Separator       => uTUI.SPACE)),
+            Output  => Buffer,
+            First   => First,
+            Status  => Status);
+
+         Canvas.Start_Text
+           ((6, Column_Coordinate (18 + 6 - (Buffer'Last - First))),
+            (others => <>));
+
+         for C of Buffer (First .. Buffer'Last) loop
+            Canvas.Put (C);
+         end loop;
       end;
    end Draw;
 
