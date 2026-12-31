@@ -27,6 +27,7 @@ type = "post-build"
 command = ["arm-eabi-objcopy", "-O", "binary", "bin/mpm_stm32g431cb.elf", "bin/mpm_stm32g431cb.bin"]
 
 [[depends-on]]
+a0b_armv7m_systick_clock_timer = "*"
 a0b_tools = "*"
 a0b_stm32g431 = "*"
 baretty_widgets_toolkit = "*"
@@ -37,4 +38,5 @@ a0b_base = { path='../subprojects/a0b-base' }
 a0b_tools = { path='../subprojects/a0b-tools' }
 a0b_stm32g4 = { path='../subprojects/a0b-stm32g4' }
 a0b_stm32g431 = { path='../subprojects/a0b-stm32g431' }
+a0b_time = { path='../subprojects/a0b-time' }
 baretty_widgets_toolkit = { path='../subprojects/baretty_widgets_toolkit' }
