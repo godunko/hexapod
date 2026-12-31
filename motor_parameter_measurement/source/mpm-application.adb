@@ -7,6 +7,7 @@
 with A0B.Callbacks.Generic_Parameterless;
 
 with uTUI.Application;
+with uTUI.Cell_Buffers;
 with uTUI.Widgets.Shells;
 
 with MPM.Dashboards;
@@ -19,8 +20,13 @@ package body MPM.Application is
    package On_INA226_Changed_Callbacks is
      new A0B.Callbacks.Generic_Parameterless (On_INA226_Changed);
 
-   Shell : aliased uTUI.Widgets.Shells.Shell;
-   Root  : aliased MPM.Dashboards.Dashboard;
+   Cell_Buffer   : aliased uTUI.Cell_Buffers.Static_Cell_Buffer
+                     (256, 256, 256);
+   Output_Buffer : aliased uTUI.Code_Unit_Array := (1 .. 256 => <>);
+   Application   : uTUI.Application.Core_Application
+                     (Cell_Buffer'Access, Output_Buffer'Access);
+   Shell         : aliased uTUI.Widgets.Shells.Shell;
+   Root          : aliased MPM.Dashboards.Dashboard;
 
    --------------
    -- Finalize --
@@ -55,6 +61,9 @@ package body MPM.Application is
    -- Run --
    ---------
 
-   procedure Run renames uTUI.Application.Run;
+   procedure Run is
+   begin
+      uTUI.Application.Run (Application);
+   end Run;
 
 end MPM.Application;
